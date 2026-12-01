@@ -9,8 +9,8 @@
 | **Name** | Pauline N. Fernan |
 | **Student ID** | 2024-0037 |
 | **Section** | CSB3 |
-| **Date** | Dec. 12, 2026 |
-| **Pull request** |       |
+| **Date** | Dec. 1, 2026 |
+| **Pull request** | https://github.com/paulinefernan0901-dotcom/CCC181/pull/7 |
 
 ## 2. Plan
 
