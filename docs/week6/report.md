@@ -8,7 +8,7 @@
 | **Setting** | A school cashier office, where students pay and the queue gets long during enrollment week |
 | **Name** | Pauline N. Fernan |
 | **Student ID** | 2024-0037 |
-| **Section** | CSB3 |
+| **Section** | CS3B |
 | **Date** | Dec. 1, 2026 |
 | **Pull request** | https://github.com/paulinefernan0901-dotcom/CCC181/pull/7 |
 
