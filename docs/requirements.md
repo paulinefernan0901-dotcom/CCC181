@@ -26,7 +26,7 @@
 | FR-10 | A cashier can log in so that only staff can change tickets. | Should | **Yes** | Later |
 | FR-11 ★ | A student can choose one of three cashier services when joining: Registrar document fees, Tuition and other fees, or Other payments. | Must | **Yes** | Built (Week 3) |
 | FR-12 ★ | A cashier can add, rename and switch off a service. | Must | **Yes** | This week |
-
+| FR-13 | A cashier can see a summary of tickets joined, served, no-show and left per day, and how busy each service is today. | Should | No | This week |
 
 ### Non-functional requirements
 

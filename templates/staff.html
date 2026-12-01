@@ -23,10 +23,21 @@
   </div>
 </form>
 
+{% if selected %}
 <form method="post" action="{{ url_for('call_next') }}" class="mb-3">
-  {% if selected %}<input type="hidden" name="service_id" value="{{ selected }}">{% endif %}
+  <input type="hidden" name="service_id" value="{{ selected }}">
   <button type="submit" class="btn btn-success btn-lg w-100">Call next number</button>
 </form>
+{% else %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for s in services %}
+  <form method="post" action="{{ url_for('call_next') }}" class="flex-fill">
+    <input type="hidden" name="service_id" value="{{ s.id }}">
+    <button type="submit" class="btn btn-success btn-lg w-100">Call next: {{ s.name }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endif %}
 
 {% if queue %}
 <div class="table-responsive">
@@ -46,12 +57,13 @@
       {% for t in queue %}
       <tr class="{% if t.status == 'called' %}table-success{% endif %}">
         <th scope="row">#{{ t.id }}</th>
-        <td>{{ t.user.name }}</td>
+        <td>{{ t.person }}</td>
         <td class="text-nowrap">
           <span class="status-dot rounded-circle {% if t.status == 'called' %}bg-success{% else %}bg-warning{% endif %}"
                 aria-hidden="true"></span>{{ t.status|capitalize }}
+          {% if t.waiting_long %}<span class="badge text-bg-danger ms-1">Waiting long</span>{% endif %}
         </td>
-        <td>{{ t.service.name }}</td>
+        <td>{{ t.service }}</td>
         <td class="text-nowrap">{{ t.created_at|local }}</td>
         <td>
           <div class="d-flex flex-wrap justify-content-center gap-2">

@@ -55,7 +55,7 @@ class Ticket(db.Model):
         DateTime(timezone=True), server_default=func.now()
     )
     called_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     service_id: Mapped[int] = mapped_column(
         ForeignKey("services.id", ondelete="RESTRICT")
     )
@@ -80,4 +80,7 @@ class Ticket(db.Model):
             unique=True,
             postgresql_where=text("status IN ('waiting', 'called')"),
         ),
+        Index("ix_tickets_waiting", "service_id", "created_at",
+              postgresql_where=text("status = 'waiting'")),
+        Index("ix_tickets_created_at", "created_at"),
     )

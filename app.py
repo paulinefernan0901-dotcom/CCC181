@@ -11,6 +11,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func
 
 from models import Service, Ticket, User, db
+from queries import busiest_hours, daily_summary,queue_position, services_today, waiting_list
+from queries import call_next as call_next_ticket
 
 load_dotenv()
 
@@ -21,6 +23,10 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+
+from api import api
+
+app.register_blueprint(api)
 
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 STUDENT_ID_RE = re.compile(r"^\d{4}-\d{4}$")
@@ -40,15 +46,6 @@ def all_services():
 def active_services():
     stmt = db.select(Service).filter_by(is_active=True).order_by(Service.id)
     return db.session.scalars(stmt).all()
-
-
-def people_ahead(t):
-    """Count tickets still waiting that joined before t (one shared line)."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.status == "waiting",
-                   Ticket.created_at < t.created_at))
-    return db.session.scalar(stmt)
 
 
 @app.get("/")
@@ -115,14 +112,16 @@ def join():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=people_ahead(t))
+                           position=position, in_line=in_line)
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
 
 
 @app.post("/queue/<int:ticket_id>/leave")
@@ -142,12 +141,7 @@ def leave(ticket_id):
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id)
 
     services = all_services()
     counts = dict(db.session.execute(
@@ -160,21 +154,19 @@ def staff_dashboard():
                            selected=service_id, waiting_counts=waiting_counts)
 
 
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(),
+                           services=services_today(), hours=busiest_hours())
+
+
 @app.post("/staff/call-next")
 def call_next():
     service_id = request.form.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .filter_by(status="waiting")
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    t = db.session.scalar(stmt.limit(1))
+    t = call_next_ticket(service_id) if service_id else None
     if t is None:
-        flash("No one is waiting.", "info")
+        flash("No one is waiting for that service.", "info")
     else:
-        t.status = "called"
-        t.called_at = func.now()  # the database fills in the time
-        db.session.commit()
         flash(f"Ticket #{t.id} called.", "info")
     return redirect(url_for("staff_dashboard", service_id=service_id))
 
