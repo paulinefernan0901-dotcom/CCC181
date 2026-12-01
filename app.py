@@ -11,7 +11,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func
 
 from models import Service, Ticket, User, db
-from queries import busiest_hours, daily_summary, queue_position, services_today, waiting_list
+from queries import busiest_hours, daily_summary,queue_position, services_today, waiting_list
+from queries import call_next as call_next_ticket
 
 load_dotenv()
 
@@ -158,18 +159,10 @@ def staff_reports():
 @app.post("/staff/call-next")
 def call_next():
     service_id = request.form.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .filter_by(status="waiting")
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    t = db.session.scalar(stmt.limit(1))
+    t = call_next_ticket(service_id) if service_id else None
     if t is None:
-        flash("No one is waiting.", "info")
+        flash("No one is waiting for that service.", "info")
     else:
-        t.status = "called"
-        t.called_at = func.now()  # the database fills in the time
-        db.session.commit()
         flash(f"Ticket #{t.id} called.", "info")
     return redirect(url_for("staff_dashboard", service_id=service_id))
 

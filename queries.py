@@ -1,7 +1,7 @@
 """SQL queries for the queue, written with text() and named parameters."""
 from sqlalchemy import text
 
-from models import db
+from models import Ticket, db
 
 WAITING_LIST = text("""
     SELECT t.id,
@@ -49,7 +49,7 @@ def queue_position(ticket_id):
 DAILY_SUMMARY = text("""
     WITH daily AS (
         SELECT (created_at AT TIME ZONE 'Asia/Manila')::date AS day,
-               COUNT(*)                                     AS joined,
+               COUNT(*)          AS joined,
                COUNT(*) FILTER (WHERE status = 'served')    AS served,
                COUNT(*) FILTER (WHERE status = 'no-show')   AS no_show,
                COUNT(*) FILTER (WHERE status = 'left')      AS left_queue
@@ -98,3 +98,19 @@ BUSIEST_HOURS = text("""
 
 def busiest_hours():
     return db.session.execute(BUSIEST_HOURS).mappings().all()
+
+
+def call_next(service_id):
+    """Call the oldest waiting ticket for a service. Two staff can never get the same one."""
+    stmt = (db.select(Ticket)
+            .filter_by(service_id=service_id, status="waiting")
+            .order_by(Ticket.created_at, Ticket.id)
+            .limit(1)
+            .with_for_update(skip_locked=True))
+    t = db.session.scalars(stmt).first()
+    if t is None:
+        return None
+    t.status = "called"
+    t.called_at = db.func.now()
+    db.session.commit()
+    return t
