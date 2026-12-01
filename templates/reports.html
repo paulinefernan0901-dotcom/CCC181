@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reports · CashierQ{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Reports</h1>
+
+<h2 class="h5">Last 7 days</h2>
+{% if days %}
+<div class="table-responsive mb-4">
+  <table class="table staff-table text-center align-middle" style="--bs-table-bg: #fff;">
+    <caption>Tickets per day: joined, served, no-show and left</caption>
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Joined</th>
+        <th scope="col">Served</th>
+        <th scope="col">No-show</th>
+        <th scope="col">Left</th>
+        <th scope="col">Served %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in days %}
+      <tr>
+        <th scope="row">{{ d.day.strftime('%b %d, %Y') }}</th>
+        <td>{{ d.joined }}</td>
+        <td>{{ d.served }}</td>
+        <td>{{ d.no_show }}</td>
+        <td>{{ d.left_queue }}</td>
+        <td>{{ d.served_pct }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-secondary mb-4">No tickets yet, so there is nothing to report.</div>
+{% endif %}
+
+<h2 class="h5">Today by service</h2>
+<div class="table-responsive mb-4">
+  <table class="table staff-table text-center align-middle" style="--bs-table-bg: #fff;">
+    <caption>Tickets today for every service, including services with none</caption>
+    <thead>
+      <tr>
+        <th scope="col">Service</th>
+        <th scope="col">Tickets</th>
+        <th scope="col">Average wait</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in services %}
+      <tr>
+        <th scope="row">{{ s.name }}</th>
+        <td>{{ s.tickets }}</td>
+        <td>{% if s.avg_wait is not none %}{{ (s.avg_wait.total_seconds() // 60)|int }} min{% else %}&ndash;{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h5">Busiest hours</h2>
+{% if hours %}
+<div class="table-responsive mb-4">
+  <table class="table staff-table text-center align-middle" style="--bs-table-bg: #fff;">
+    <caption>The five hours of the day with the most tickets, all days together</caption>
+    <thead>
+      <tr>
+        <th scope="col">Hour</th>
+        <th scope="col">Tickets</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in hours %}
+      <tr>
+        <th scope="row">{{ h.hour % 12 or 12 }}:00 {{ 'AM' if h.hour < 12 else 'PM' }}</th>
+        <td>{{ h.tickets }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">No tickets yet, so there are no busy hours to show.</div>
+{% endif %}
+{% endblock %}

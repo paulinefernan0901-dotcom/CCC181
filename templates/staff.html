@@ -50,6 +50,7 @@
         <td class="text-nowrap">
           <span class="status-dot rounded-circle {% if t.status == 'called' %}bg-success{% else %}bg-warning{% endif %}"
                 aria-hidden="true"></span>{{ t.status|capitalize }}
+          {% if t.waiting_long %}<span class="badge text-bg-danger ms-1">Waiting long</span>{% endif %}
         </td>
         <td>{{ t.service }}</td>
         <td class="text-nowrap">{{ t.created_at|local }}</td>
