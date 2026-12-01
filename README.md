@@ -43,10 +43,17 @@ You need Python, Git and Docker Desktop. Start Docker Desktop first and wait unt
 
    ```
    flask --app app run --debug
+
    ```
+The API is under `http://127.0.0.1:5000/api/v1`. See the API documentation below.
 
 Use `docker compose down` to stop the database. Your tickets are kept. Do not use `docker compose down -v`, because it deletes the data.
 
 **Note:** The staff dashboard has no login yet. Anyone who opens `/staff` can use it. Staff login is planned for Week 11 (FR-10 in the requirements).
 
+## Documentation
+
 - [Requirements](docs/requirements.md)
+- [API documentation](docs/api.md)
+
+
