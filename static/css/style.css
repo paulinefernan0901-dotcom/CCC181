@@ -125,3 +125,11 @@ footer {
     margin-right: 0.2rem;
   }
 }
+
+/* Phone: keep the table at a readable width and let it scroll sideways inside its box */
+@media (max-width: 575.98px) {
+  .staff-table {
+    table-layout: auto;
+    min-width: 640px;
+  }
+}
