@@ -4,7 +4,7 @@
 {% block content %}
 <p><a href="{{ url_for('services_list') }}" class="btn btn-outline-secondary btn-sm">Manage services</a></p>
 
-<div class="d-flex flex-wrap gap-2 mb-3">
+<div id="counts" class="d-flex flex-wrap gap-2 mb-3">
   {% for s in services %}
     <div class="flex-fill border rounded px-3 py-2 text-center">{{ s.name }}: {{ waiting_counts[s.id] }} waiting</div>
   {% endfor %}
@@ -39,6 +39,7 @@
 </div>
 {% endif %}
 
+<div id="queue">
 {% if queue %}
 <div class="table-responsive">
   <table class="table staff-table text-center align-middle" style="--bs-table-bg: #fff;">
@@ -91,4 +92,20 @@
 {% else %}
 <div class="alert alert-secondary">No one is waiting right now.</div>
 {% endif %}
+</div>
+
+<script>
+  setInterval(async () => {
+    try {
+      const res = await fetch(window.location.href);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      for (const id of ["counts", "queue"]) {
+        const fresh = doc.getElementById(id);
+        const current = document.getElementById(id);
+        if (fresh && current) current.innerHTML = fresh.innerHTML;
+      }
+    } catch (e) { /* ignore network hiccups */ }
+  }, 3000);
+</script>
 {% endblock %}
